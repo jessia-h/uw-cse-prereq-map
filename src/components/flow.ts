@@ -28,6 +28,19 @@ export const SCROLL_ZOOM = {
   zoomActivationKeyCode: null,
 }
 
+/**
+ * What React Flow tells screen readers. It makes the map role="application"
+ * (so arrow keys reach it), which needs a name. Its own hints ("Press enter to
+ * select a node") don't apply here, and its "Edge from … to …" labels repeat
+ * what each course's description already says, so both are turned off.
+ */
+export const GRAPH_A11Y = {
+  'aria-label': 'Prerequisite map. Arrow keys move between courses. The List view has the same information as text.',
+  disableKeyboardA11y: true,
+}
+export const NODE_ATTRS = { 'aria-roledescription': undefined }
+const EDGE_ATTRS = { 'aria-hidden': true, 'aria-roledescription': undefined }
+
 /** Prerequisite links between the courses the interface shows (no retired courses). */
 export const prereqGraph = buildGraph(shownData)
 
@@ -80,6 +93,7 @@ export function toFlow(
   const nodes: Node[] = model.nodes.map((n) => {
     const base = {
       id: n.id,
+      domAttributes: NODE_ATTRS,
       position: layout.positions.get(n.id) ?? { x: 0, y: 0 },
       ...nodeSize(n),
     }
@@ -144,6 +158,7 @@ export function toFlow(
       source: e.source,
       target: e.target,
       type: 'routed',
+      domAttributes: EDGE_ATTRS,
       hidden: (e.kind === 'recommended' && hide(e.id)) || visible.hiddenEdges.has(e.id),
       // Lines on the path draw on top of the others.
       zIndex: edgeLook === 'path' ? 1 : 0,
@@ -197,6 +212,7 @@ export function noteAbove(model: FocusGraph, layout: Layout, ids: string[], text
   return {
     id: `note:${ids.join(',')}`,
     type: 'note',
+    domAttributes: NODE_ATTRS,
     position: { x: left, y: top - 52 },
     data: { text, width: right - left },
     selectable: false,

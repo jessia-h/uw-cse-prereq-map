@@ -616,10 +616,14 @@ describe('accessible names and descriptions', () => {
 })
 
 describe('full titles on hover and focus (WCAG 1.4.13)', () => {
-  // jsdom doesn't lay out text, so pretend every title is cut off.
-  const cutOff = () => {
-    const sw = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(300)
-    const cw = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(150)
+  // jsdom doesn't lay out text, so pretend every title (or tag row) is cut off.
+  const cutOff = (part = 'course-node__title') => {
+    const width = (cut: number) =>
+      function (this: HTMLElement) {
+        return this.classList.contains(part) ? cut : 0
+      }
+    const sw = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(width(300))
+    const cw = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(width(150))
     return () => (sw.mockRestore(), cw.mockRestore())
   }
   const tip = () => document.querySelector('.course-tip')
@@ -655,10 +659,42 @@ describe('full titles on hover and focus (WCAG 1.4.13)', () => {
     restore()
   })
 
+  it('lists a card’s tags when those are cut off', async () => {
+    const restore = cutOff('course-node__chips')
+    renderAt('/?degree=ce')
+    fireEvent.focus(await findNode('CSE 351'))
+    expect(tip()?.querySelector('.course-tip__tags')?.textContent).toContain('Required')
+    restore()
+  })
+
   it('titles that fit get no tip', async () => {
     const user = renderAt('/')
     await user.hover(await findNode('CSE 333'))
     expect(tip()).toBeNull()
+  })
+})
+
+describe('what the map tells screen readers', () => {
+  it('names the map, hides the lines, and has no React Flow editing hints', async () => {
+    renderAt('/')
+    await findNode('CSE 311')
+    expect(screen.getByRole('application', { name: /^Prerequisite map/ })).toBeTruthy()
+    expect(document.querySelector('.react-flow__controls')?.getAttribute('role')).toBe('group')
+    expect(document.querySelector('[aria-roledescription]')).toBeNull()
+    expect(document.querySelector('.react-flow__edge:not([aria-hidden])')).toBeNull()
+    // React Flow keeps its "Press enter to select a node" text (display: none); nothing may point to it.
+    expect(document.querySelector('[aria-describedby^="react-flow"]')).toBeNull()
+  })
+})
+
+describe('text from the URL', () => {
+  it('repeats a course number, never any other text', () => {
+    renderAt('/?course=CSE999')
+    expect(screen.getByRole('alert').textContent).toBe('“CSE999” isn’t in this map yet.')
+    cleanup()
+    renderAt(`/?course=${encodeURIComponent('Account locked, call 555-0100. <img src=x onerror=alert(1)>')}`)
+    expect(screen.getByRole('alert').textContent).toBe('That course isn’t in this map yet.')
+    expect(document.querySelector('img')).toBeNull()
   })
 })
 

@@ -99,9 +99,16 @@ describe('validate: schema errors name the file and field', () => {
     ])
   })
 
+  it('links must be https (no javascript: or data: addresses)', () => {
+    for (const url of ['javascript:alert(1)', 'data:text/html,x', 'http://example.edu']) {
+      const result = validate([course('CSE 311', { sources: [{ url, retrieved: '2026-10-22' }] })], external([]))
+      expect(result.errors).toEqual(['data/courses/CSE311.yaml: sources[0].url: must be a full https:// address'])
+    }
+  })
+
   it('error in external.yaml names the entry index', () => {
     const result = validate([], external([{ id: 'MATH 126', status: 'active', url: 'not a url' }]))
-    expect(result.errors).toEqual(['data/external.yaml: [0].url: Invalid URL'])
+    expect(result.errors).toEqual(['data/external.yaml: [0].url: must be a full https:// address'])
   })
 
   it('file name must match id', () => {

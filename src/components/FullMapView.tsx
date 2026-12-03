@@ -22,7 +22,7 @@ import { fullLayout } from '../data/layouts.ts'
 import { levelOf, nodeSize, type Layout } from '../lib/geometry.ts'
 import { CenterOn } from './CenterOn.tsx'
 import { GraphKeyboard } from './GraphKeyboard.tsx'
-import { nodeCenter, noteAbove, prereqGraph, SCROLL_ZOOM, toFlow } from './flow.ts'
+import { GRAPH_A11Y, NODE_ATTRS, nodeCenter, noteAbove, prereqGraph, SCROLL_ZOOM, toFlow } from './flow.ts'
 import type { Filters } from './lens.ts'
 import { BandNode, CourseNode, JunctionNode, NoteNode, OtherNode } from './nodes.tsx'
 import { RoutedEdge } from './RoutedEdge.tsx'
@@ -135,6 +135,7 @@ export function FullMapView(props: {
     const bandNodes: Node[] = bands.map((b, i) => ({
       id: `band:${b.level}`,
       type: 'band',
+      domAttributes: NODE_ATTRS,
       position: { x: b.x, y: top },
       width: b.width,
       height: bottom - top,
@@ -173,6 +174,7 @@ export function FullMapView(props: {
           elementsSelectable={false}
           zoomOnDoubleClick={false}
           {...SCROLL_ZOOM}
+          {...GRAPH_A11Y}
           attributionPosition="bottom-right" // the top edge holds the level headings
         >
           <Controls showInteractive={false} />

@@ -217,7 +217,8 @@ main,
 /* View switch: a segmented control. aria-pressed tells screen readers which is on. */
 .view-switch {
   display: inline-flex;
-  flex: none;
+  flex: 0 1 auto;
+  flex-wrap: wrap; /* 320 px with wide text spacing */
   gap: 2px;
   padding: 3px;
   background: var(--color-tag-fill);
@@ -252,6 +253,7 @@ main,
 }
 
 .link-button {
+  min-height: 24px; /* WCAG 2.2 target size */
   padding: 0;
   font: inherit;
   text-align: left; /* buttons center text by default; wrapped links should read like links */
@@ -554,7 +556,7 @@ main,
   --xy-attribution-background-color: var(--color-background);
 }
 
-.react-flow__attribution a {
+.react-flow .react-flow__attribution a { /* two classes: React Flow's own #999 loads later */
   color: var(--color-text-muted);
 }
 
@@ -822,6 +824,11 @@ main,
   border: 1px solid var(--color-node-border-external);
   border-radius: 6px;
   pointer-events: auto;
+}
+
+.course-tip__tags {
+  display: block;
+  color: var(--color-text-muted);
 }
 
 /* A hovered or focused card (and its tip) draws above its neighbors. */
@@ -1164,7 +1171,8 @@ main,
 
 .embed-bar .search {
   flex: 1 1 280px;
-  flex-direction: row;
+  flex-flow: row wrap;
+  min-width: 0;
   align-items: center;
   gap: var(--space-2);
 }
@@ -1174,7 +1182,7 @@ main,
 }
 
 .embed-bar .search input {
-  flex: 1;
+  flex: 1 1 120px;
   min-width: 0;
   height: 40px;
 }
@@ -1190,6 +1198,8 @@ main,
 
 .embed-bar__degree {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   align-items: center;
   gap: var(--space-2);
   font-size: var(--font-sm);
@@ -1198,7 +1208,7 @@ main,
 }
 
 .embed-bar__degree select {
-  max-width: 220px; /* leave the room to the search box */
+  max-width: min(220px, 100%); /* leave the room to the search box */
   height: 40px;
   padding: 0 var(--space-2);
   font: inherit;

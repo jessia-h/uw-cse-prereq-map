@@ -11,6 +11,7 @@ node_modules
 dist
 dist-wordpress
 dist-ssr
+review-sheet
 *.local
 
 # Editor directories and files

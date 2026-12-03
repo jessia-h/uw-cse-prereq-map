@@ -143,6 +143,20 @@ Special topics are not in the prototype yet. When they are added, follow this pr
 
 ## 7. Annual review (each summer, before Autumn)
 
+### The review sheet
+
+`npm run review-sheet` writes two CSV files to `review-sheet/` (not committed; rebuild it each time):
+
+- **`courses.csv`:** one row per course on the map, with its title, credits, the prerequisite wording as stored, a link to its catalog entry, and when it was last checked.
+- **`degree-requirements.csv`:** one row per degree requirement (CS, CS: Data Science, CE), course list (Core, CE Systems Electives, Electives, Capstone, Data Science electives) and course exception (CSE 373, 374, 414), with its source page.
+
+Import them into Google Sheets (**File → Import → Upload**, "Insert new sheet" for the second) or open them in Excel. For each row, open the link, compare, and fill in the last four columns: whether it still matches, what changed, who checked, and the date. The sheet is built from the same data as the map, so it shows exactly what the map says. It can't show what's *missing* from the map: look for new courses in the catalog separately (below).
+
+The finished sheet is the list of changes to make, whoever makes them. Make each change as in [section 4](#4-making-a-data-change), then rebuild the sheet to confirm.
+
+### Checklist
+
+- [ ] Build the review sheet and work through both files.
 - [ ] Compare the UW General Catalog pages for CS, CS: Data Science, and CE with `data/programs/*.yaml`, line by line, and get adviser approval for changes. Update each file's `sources` (retrieved date) and `verified`.
 - [ ] Compare the Allen School Course Lists and Non-Major Options pages with `data/lists.yaml`: Core, CE Systems Electives, Electives, exceptions. Fill in any `pending` list that has become available (Capstone, Data Science electives) and change its `status` to `current`.
 - [ ] Run `npm run data` and read the "not in the course data yet" warnings: they list courses to add in the next batches.
@@ -188,8 +202,15 @@ Target: WCAG 2.1 AA. The List view must let a screen-reader user answer every qu
 - [ ] "How to read this map": Escape closes only the dialog.
 - [ ] Embedded: run `npm run build`, then `python3 -m http.server 8000` from the repository root, and open `http://localhost:8000/docs/embed-test.html`. Scrolling over the map scrolls the page (and shows "Use Ctrl + scroll to zoom"); Ctrl/Cmd + scroll, a pinch, and the +/− buttons zoom; dragging pans. Tab goes from "Skip the interactive map" into the map, through it, and out to "View the course list as text"; Shift+Tab goes back.
 - [ ] A cut-off course title shows in full on hover and on keyboard focus, stays while the pointer is on it, and Escape hides it (WCAG 1.4.13).
+- [ ] WordPress test page (`dist-wordpress/wordpress-test.html`): Tab through every course. The focused course is always on screen with a visible ring, including the "Skip the interactive map" and "View the course list as text" links. At 320 px wide there is no sideways scroll.
 - [ ] "Show my degree": switching degrees changes badges only; no course moves. A Tab and arrow keys still reach every visible course.
 - [ ] Filters: hiding a level or non-CSE courses updates "Showing N of M courses"; selecting a course brings back hidden courses on its path, marked "Shown because it's on this course's path".
+
+### Security
+
+- [ ] `npm audit` reports no vulnerabilities.
+- [ ] No `dangerouslySetInnerHTML`, `innerHTML` or `eval` in `src/` (outside tests).
+- [ ] On the built site (`npm run build`, `npm run preview`), the browser console shows no Content Security Policy errors. The policy is in `vite.config.ts`.
 
 ### Manual: VoiceOver (Safari, macOS; Cmd+F5 to toggle)
 

@@ -12,7 +12,7 @@ import { shownData } from '../data/courses.ts'
 import type { Degree } from '../data/programs.ts'
 import { focusLayout } from '../data/layouts.ts'
 import { buildFocusGraph } from '../lib/focusGraph.ts'
-import { prereqGraph, SCROLL_ZOOM, toFlow } from './flow.ts'
+import { GRAPH_A11Y, prereqGraph, SCROLL_ZOOM, toFlow } from './flow.ts'
 import { GraphKeyboard } from './GraphKeyboard.tsx'
 import { CourseNode, JunctionNode, OtherNode } from './nodes.tsx'
 import { RoutedEdge } from './RoutedEdge.tsx'
@@ -54,7 +54,8 @@ export function FocusView(props: {
           edgeTypes={edgeTypes}
           fitView
           // Frame hidden recommended courses too, so showing them needs no reframing.
-          fitViewOptions={{ padding: 0.1, includeHiddenNodes: true }}
+          // minZoom: cards open at least 24 px tall (WCAG 2.2 target size); the rest is a pan away.
+          fitViewOptions={{ padding: 0.1, includeHiddenNodes: true, minZoom: 0.3 }}
           minZoom={0.2}
           nodesDraggable={false}
           nodesConnectable={false}
@@ -63,6 +64,7 @@ export function FocusView(props: {
           elementsSelectable={false}
           zoomOnDoubleClick={false}
           {...SCROLL_ZOOM}
+          {...GRAPH_A11Y}
         >
           <Controls showInteractive={false} />
           <ScrollHint />

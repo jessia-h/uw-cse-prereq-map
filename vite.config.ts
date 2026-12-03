@@ -1,6 +1,26 @@
 /// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react'
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
+
+// Content Security Policy for the built site (not the dev server, which needs
+// inline scripts): only this site's own files run, so injected scripts can't.
+// GitHub Pages can't send headers, so it's a <meta> tag.
+const CSP = [
+  "default-src 'none'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "base-uri 'none'",
+  "form-action 'none'",
+].join('; ')
+const csp: Plugin = {
+  name: 'csp',
+  apply: 'build',
+  transformIndexHtml: () => [
+    { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' },
+  ],
+}
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -36,7 +56,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     base: env.BASE_PATH || './',
-    plugins: [react()],
+    plugins: [react(), csp],
     test: {
       include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'scripts/**/*.test.ts'],
     },

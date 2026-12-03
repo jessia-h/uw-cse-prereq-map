@@ -55,21 +55,24 @@ function Handles() {
 const cls = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ')
 
 /**
- * The full title when the card cuts it off, shown on hover and on keyboard
+ * The full title (and tags) when the card cuts them off, shown on hover and on keyboard
  * focus (WCAG 1.4.13): Escape hides it without moving the pointer or focus,
  * and it stays while the pointer is over it. Decorative for screen readers:
- * the full title is already in the accessible name.
+ * the same words are already in the accessible name and description.
  */
-function useTitleTip(titleRef: RefObject<HTMLElement | null>) {
+function useTitleTip(titleRef: RefObject<HTMLElement | null>, chipsRef: RefObject<HTMLElement | null>) {
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const [dismissed, setDismissed] = useState(false)
-  const [cutOff, setCutOff] = useState(false)
+  const [titleCut, setTitleCut] = useState(false)
+  const [chipsCut, setChipsCut] = useState(false)
   const measure = () => {
     const t = titleRef.current
-    setCutOff(!!t && t.scrollWidth > t.clientWidth)
+    setTitleCut(!!t && t.scrollWidth > t.clientWidth)
+    const c = chipsRef.current
+    setChipsCut(!!c && (c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1))
   }
-  const visible = (hovered || focused) && cutOff && !dismissed
+  const visible = (hovered || focused) && (titleCut || chipsCut) && !dismissed
 
   // Escape, wherever focus is: capture it first, so it hides the tip and
   // doesn't also close the course panel.
@@ -85,6 +88,7 @@ function useTitleTip(titleRef: RefObject<HTMLElement | null>) {
   }, [visible])
   return {
     visible,
+    chipsCut,
     wrapper: {
       onMouseEnter: () => (measure(), setHovered(true)),
       // Once both the pointer and focus have left, it can show again next time.
@@ -101,7 +105,8 @@ export function CourseNode({ data }: NodeProps<CourseFlowNode>) {
   const tag = <span className="course-node__tag">{data.tag}</span>
   const tier = data.role?.tier
   const titleRef = useRef<HTMLSpanElement>(null)
-  const tip = useTitleTip(titleRef)
+  const chipsRef = useRef<HTMLSpanElement>(null)
+  const tip = useTitleTip(titleRef, chipsRef)
   const descriptionId = `course-desc-${data.courseId.replaceAll(' ', '')}`
   return (
     // The tip sits inside this wrapper, touching the card, so the pointer can move onto it.
@@ -139,7 +144,7 @@ export function CourseNode({ data }: NodeProps<CourseFlowNode>) {
         ) : (
           data.external && tag
         )}
-        <span className="course-node__chips">
+        <span className="course-node__chips" ref={chipsRef}>
           {data.role?.badge && <span className={`course-node__badge course-node__badge--${tier}`}>{data.role.badge}</span>}
           {data.programs.map((p) => (
             <span key={p} className="course-node__chip course-node__chip--program">
@@ -160,6 +165,11 @@ export function CourseNode({ data }: NodeProps<CourseFlowNode>) {
         // pointer-events: React Flow turns them off on node wrappers; the tip must take the pointer to stay open.
         <span className="course-tip" aria-hidden="true" style={{ pointerEvents: 'auto' }}>
           {data.title}
+          {tip.chipsCut && (
+            <span className="course-tip__tags">
+              {[data.role?.badge, ...data.programs, ...data.chips].filter(Boolean).join(' · ')}
+            </span>
+          )}
         </span>
       )}
     </div>

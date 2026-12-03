@@ -43,6 +43,9 @@ function rememberBannerDismissed() {
     // Not remembered; it's hidden until the page reloads.
   }
 }
+// The notice repeats the URL's text only if it looks like a course number, so
+// a crafted link can't put someone else's message on the page.
+const COURSE_LIKE = /^[a-z &]{1,10}\d{3}$/i
 const lookup = (id: string) => byParam.get(toParam(id))
 
 const focusCourseNode = (id: string) =>
@@ -185,7 +188,7 @@ function App({ embed = false }: { embed?: boolean }) {
 
   const notFound = param && !focus && (
     <p className="notice" role="alert">
-      “{param}” isn’t in this map yet.
+      {COURSE_LIKE.test(param) ? `“${param}”` : 'That course'} isn’t in this map yet.
     </p>
   )
   // Announces selection changes to screen readers.

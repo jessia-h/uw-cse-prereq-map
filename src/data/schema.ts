@@ -15,6 +15,9 @@ const courseId = z
   .string()
   .regex(/^[A-Z]+( [A-Z]+)* \d{3}$/, 'must look like "CSE 451" or "E E 205"')
 
+// Shown as links on the page: https only (z.url() alone accepts "javascript:…").
+const httpsUrl = z.url({ protocol: /^https$/, error: 'must be a full https:// address' })
+
 const isoDate = z.iso.date('must be a date like 2026-10-22')
 
 export type Req =
@@ -65,7 +68,7 @@ export const reqSchema: z.ZodType<Req> = z.unknown().transform((value, ctx) => {
   return result.data as Req
 })
 
-const source = z.strictObject({ url: z.url(), retrieved: isoDate })
+const source = z.strictObject({ url: httpsUrl, retrieved: isoDate })
 
 const verified = z.strictObject({
   date: isoDate,
@@ -97,7 +100,7 @@ export const externalCourseSchema = z.strictObject({
   id: courseId,
   title: z.string().min(1).optional(),
   status: z.enum(['active', 'retired']),
-  url: z.url(),
+  url: httpsUrl,
   notes: z.string().optional(),
 })
 

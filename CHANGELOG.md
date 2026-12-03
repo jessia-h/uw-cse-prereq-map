@@ -2,6 +2,15 @@
 
 One line per change, newest first. Data changes name the course and the source (see `docs/MAINTAINING.md`, section 4).
 
+## 2026-12-02
+
+- Accessibility: in the WordPress block, the page scrolls so a course reached by keyboard is always on screen (Chrome and Safari); visible focus ring on the block's own links; no sideways scroll at 320 px; narrower block padding on phones. Everywhere: cut-off card tags show on hover and focus; the map has a name for screen readers and its lines are no longer announced; 24 px minimum size for small buttons; "React Flow" credit meets 4.5:1.
+- Security: source links must be `https://` (the build rejects anything else); the built site has a Content Security Policy; the "isn't in this map yet" notice repeats only course numbers from the URL.
+
+## 2026-11-25
+
+- Review sheet: `npm run review-sheet` writes `review-sheet/courses.csv` and `degree-requirements.csv`, listing everything on the map with its source link and blank columns for the annual check (`docs/MAINTAINING.md`, section 7).
+
 ## 2026-11-19
 
 - Map layouts are computed at build time (`npm run data` → `src/generated/layouts.json`), and elkjs is no longer in the browser: app code 1.9 MB → 524 KB, WordPress block 782 KB → 215 KB. A test fails if the layouts are out of date with the course files.

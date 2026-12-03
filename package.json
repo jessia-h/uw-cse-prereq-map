@@ -9,6 +9,7 @@
     "build:wordpress": "npm run data && tsc -b && vite build --mode wordpress && node scripts/build-wordpress.ts",
     "lint": "oxlint",
     "preview": "vite preview",
+    "review-sheet": "npm run data && node scripts/build-review-sheet.ts",
     "data": "node scripts/build-data.ts && node scripts/build-layouts.ts",
     "test": "npm run data && vitest run",
     "test:watch": "npm run data && vitest",

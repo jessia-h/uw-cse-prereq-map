@@ -29,7 +29,7 @@ const MOUNT_ID = 'cse-prereq-map' // src/embed.tsx
 const TEXT_LINK_ID = 'cse-prereq-map-text' // src/embed.tsx
 
 // The wrapper the Peer Advisers designed; [MAP GOES HERE] is replaced below.
-const WRAPPER = `<section aria-labelledby="prereq-map-heading" style="background:#f7f5fb; border:1px solid #e0dcea; border-top:4px solid #b7a57a; border-radius:12px; padding:40px; margin:32px 0;">
+const WRAPPER = `<section aria-labelledby="prereq-map-heading" style="background:#f7f5fb; border:1px solid #e0dcea; border-top:4px solid #b7a57a; border-radius:12px; padding:clamp(12px, 4vw, 40px); margin:32px 0; overflow-wrap:break-word;">
   <h2 id="prereq-map-heading" style="color:#4b2e83; margin-top:0;">CSE Course Prerequisite Map</h2>
   <p style="font-size:1.15em; color:#1a1a1a; max-width:800px;">See how CSE courses connect. Search for a course to find out what you need to take first and what it leads to next.</p>
   <h3 style="color:#1a1a1a;">How to use the map</h3>
@@ -68,10 +68,13 @@ const loader =
   '})();'
 
 // 3. The block: skip link, mount point, text link (the skip link's target), script.
+//    These links sit outside the shadow root, and themes often remove focus outlines.
+const FOCUS = '.cse-map-link:focus-visible{outline:3px solid #0050c8 !important;outline-offset:2px !important}' // focusRing in src/theme.ts
 const map = [
-  `<p style="margin:0 0 8px;"><a href="#${TEXT_LINK_ID}">Skip the interactive map</a></p>`,
+  `<style>${FOCUS}</style>`,
+  `<p style="margin:0 0 8px;"><a class="cse-map-link" href="#${TEXT_LINK_ID}">Skip the interactive map</a></p>`,
   `<div id="${MOUNT_ID}"></div>`,
-  `<p style="margin:12px 0 0;"><a id="${TEXT_LINK_ID}" href="?view=list">View the course list as text</a></p>`,
+  `<p style="margin:12px 0 0;"><a class="cse-map-link" id="${TEXT_LINK_ID}" href="?view=list">View the course list as text</a></p>`,
   `<script>${loader}</script>`,
 ].join('\n  ')
 const block = `${WRAPPER.replace('[MAP GOES HERE]', map)}\n`
@@ -85,6 +88,7 @@ if ((block.match(/<script/gi) ?? []).length !== 1) problems.push('more or fewer 
 if (/[^\x20-\x7e]/.test(script)) problems.push('a non-ASCII character or line break in the script')
 if (/<\/script/i.test(script) || script.includes('<')) problems.push('"<" inside the script')
 if (/[[\]]/.test(script)) problems.push('"[" or "]" inside the script (a shortcode could match)')
+if (/[[\]&<>]/.test(FOCUS)) problems.push('a character WordPress could change in the style')
 if (script.includes('&')) problems.push('an "&" inside the script')
 if (!/^[A-Za-z0-9+/=]+$/.test(payload)) problems.push('a payload character outside base64')
 if (problems.length) {

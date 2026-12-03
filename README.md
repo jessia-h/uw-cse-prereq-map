@@ -27,6 +27,7 @@ npm test        # run all tests, including accessibility and color-contrast chec
 - Each course is one small YAML file in [`data/courses/`](data/courses/), for example `data/courses/CSE451.yaml`. Degree requirements are in [`data/programs/`](data/programs/) (one file per degree) and the course lists they use (Core, CE Systems Electives, …) in [`data/lists.yaml`](data/lists.yaml). Courses from other departments, retired courses, and CSE courses not yet in the map are short stubs in [`data/external.yaml`](data/external.yaml).
 - The [UW Course Catalog](https://www.washington.edu/students/crscat/cse.html) is the source of truth. Every course stores the catalog's prerequisite sentence word for word, next to the structured version the map draws.
 - `npm run data` checks every file and names the file and field of any mistake, then lays out the map (positions and lines for the whole map and for each course) so the browser doesn't have to. It runs automatically before `npm run dev`, `npm test`, and both builds. A test fails if the layouts are out of date with the course files.
+- `npm run review-sheet` writes a spreadsheet (two CSV files in `review-sheet/`) of everything on the map, with source links and columns for checking each row. It's the starting point for the annual review.
 - To change or add a course, follow [docs/MAINTAINING.md](docs/MAINTAINING.md). Routine updates need no React knowledge.
 
 ## The `docs/` folder
